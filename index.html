@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vitthal Mandir</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#172033;--muted:#667085;--blue:#2457d6;--line:#e5e9f0;--green:#16834a;--red:#c73535}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}
+header{background:#172b58;color:white;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:21px;margin:0}header small{opacity:.8}
+main{max-width:1100px;margin:auto;padding:14px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+button,.btn{border:0;border-radius:8px;padding:10px 13px;background:var(--blue);color:white;font-weight:600;cursor:pointer}
+button.secondary{background:#e9eefb;color:#203d83}button.danger{background:#b52c2c}button.good{background:var(--green)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #14213b0a}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:16px;margin:0 0 10px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{min-width:0}
+input,select{padding:10px;border:1px solid #ccd3df;border-radius:8px;background:white;max-width:100%;font:inherit}
+input[type=text],input[type=password]{flex:1;min-width:170px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px}
+.stat{background:#f6f8fc;border:1px solid var(--line);border-radius:9px;padding:12px}.stat b{display:block;font-size:23px;margin-top:5px}
+.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}th{background:#f7f8fb;position:sticky;top:0}
+.tablewrap{overflow:auto;max-height:62vh;border:1px solid var(--line);border-radius:9px}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf1fa;font-size:12px}
+.yes{color:var(--green);font-weight:bold}.no{color:var(--red);font-weight:bold}
+.membername{font-weight:700;text-align:left;min-width:0;white-space:normal;line-height:1.35}
+.election-list{display:flex;flex-direction:column;gap:8px}
+.election-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.election-person{min-width:0}
+.election-id{font-size:11px;color:var(--muted);margin-bottom:4px}
+.election-name span{display:block}
+.election-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.election-actions{display:flex;gap:5px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.election-actions button{min-width:54px}
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+.small{padding:7px 9px;font-size:12px}.tiny-delete{padding:4px 5px!important;font-size:10px!important;border-radius:5px!important;line-height:1.1}.notice{background:#fff8df;border:1px solid #f0dda0;padding:10px;border-radius:8px;font-size:13px}
+footer{padding:12px;color:var(--muted);font-size:12px;text-align:center}
+
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.section-head h2{margin-bottom:4px}.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.toolbar input{flex:1;min-width:190px}.toolbar label,.download-grid label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);font-weight:600}.toolbar select,.download-grid select{min-width:150px;color:var(--ink);font-weight:400}
+.account-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.account-info div{background:#f6f8fc;border:1px solid var(--line);border-radius:9px;padding:12px;display:flex;flex-direction:column;gap:6px}.account-info b{font-size:16px}
+.download-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+nav button{min-width:92px}
+@media(max-width:600px){nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}nav button{width:100%}.toolbar{align-items:stretch}.toolbar label{width:100%}.toolbar select{width:100%}.download-grid{grid-template-columns:1fr}.account-info{grid-template-columns:1fr 1fr}}
+
+.confirm-overlay{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:18px;z-index:9999}.confirm-box{width:min(320px,100%);background:#fff;border-radius:12px;padding:18px;box-shadow:0 12px 35px #0003}.confirm-box p{margin:0 0 18px;line-height:1.45}.confirm-buttons{display:flex;justify-content:flex-end;gap:8px}.confirm-buttons button{width:auto;min-width:82px;padding:8px 13px;font-size:13px}
+@media(max-width:600px){main{padding:9px}header{padding:14px}table{font-size:13px}th,td{padding:8px 6px}.wide{width:100%}}
+
+.searchbox{position:relative;flex:1;min-width:190px;display:flex;align-items:center}
+.searchbox input{width:100%;padding-right:46px}
+.searchbox .vbtn{position:absolute;top:50%;transform:translateY(-50%);border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center}
+.searchbox .vmic{right:5px;width:32px;height:32px;background:#e9eefb;color:#203d83}
+.searchbox .vmic svg{width:18px;height:18px;fill:currentColor}
+.searchbox .vmic.listening{background:var(--red);color:#fff;animation:vpulse 1s infinite}
+@keyframes vpulse{0%{box-shadow:0 0 0 0 #c7353566}70%{box-shadow:0 0 0 9px #c7353500}100%{box-shadow:0 0 0 0 #c7353500}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+<header><div><h1>Vitthal Mandir</h1><small>Election & Member Records</small></div><div class="row"><button id="updateBtn" class="secondary hidden" onclick="manualRefresh()">Update</button><div id="who" class="pill">Not signed in</div></div></header>
+<main>
+<section id="login" class="card">
+<h2>Login</h2>
+<div class="row"><select id="lRole" onchange="loginRole()"><option value="officer">Officer</option><option value="admin">Admin</option></select></div>
+<div id="offRow" class="row" style="margin-top:8px"><input id="lName" type="text" placeholder="Your name"><input id="lPin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="current-password"><button onclick="doLogin()">Login</button></div>
+<div id="admRow" class="row hidden" style="margin-top:8px"><input id="lEmail" type="text" placeholder="Admin email" autocomplete="username"><input id="lPass" type="password" placeholder="Admin password" autocomplete="current-password"><button onclick="doLogin()">Admin Login</button></div>
+<p id="loginMsg" class="muted" style="display:none;margin-top:6px"></p>
+<hr>
+<button id="requestAccessToggle" class="secondary" style="width:100%;margin-top:6px" onclick="toggleRequestAccess(true)">New Account / Request Access</button>
+<div id="requestAccessForm" class="hidden" style="margin-top:12px">
+<h3>Request New Account Access</h3>
+<div class="row"><input id="rName" type="text" placeholder="Your full name"><input id="rPin" type="password" inputmode="numeric" maxlength="6" placeholder="Choose a PIN (4 to 6 digits)" autocomplete="new-password"><input id="rPin2" type="password" inputmode="numeric" maxlength="6" placeholder="Repeat PIN" autocomplete="new-password"><button class="secondary" onclick="doRequest()">Send Request</button></div>
+<p class="muted">Officer login works only after Admin approval. Remember your name and PIN. Members do not need accounts.</p>
+<button class="secondary" onclick="toggleRequestAccess(false)">Back to Login</button>
+</div>
+</section>
+<div id="app" class="hidden">
+<nav id="nav"></nav>
+<section id="view"></section>
+</div>
+</main>
+<footer>Live sync · Data is stored securely in Supabase</footer>
+<div id="confirmModal" class="confirm-overlay hidden"><div class="confirm-box"><p id="confirmMessage"></p><div class="confirm-buttons"><button class="secondary" onclick="closeConfirm(false)">Cancel</button><button id="confirmYes" class="danger" onclick="closeConfirm(true)">Yes</button></div></div></div>
+<script>
+const SB_URL='https://lwzbfeelvqqvfaahlmza.supabase.co';
+const SB_KEY='sb_publishable_nnTRngLW_Kl-DF5H0Q_a5A_nWG13P_E';
+let sb=null,ME=null,chan=null,reloadT=null;
+try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+const KEY='vitthal_mandir_full_v2';
+const seed=[];
+let db=load(), currentRole='', currentUser='', tab='Election', filterOfficer='ALL', confirmCallback=null, dashboardFilter='';
+// One-time migration: previous offline versions auto-added anyone who selected Officer.
+// Clear that unverified list so every officer must be approved through a request.
+if(localStorage.getItem(KEY+'_approval_migration')!=='done'){db.officers=[];save();localStorage.setItem(KEY+'_approval_migration','done')}
+function askConfirm(message,yesText,callback){document.getElementById('confirmMessage').textContent=message;document.getElementById('confirmYes').textContent=yesText;confirmCallback=callback;document.getElementById('confirmModal').classList.remove('hidden')}
+function closeConfirm(ok){document.getElementById('confirmModal').classList.add('hidden');let cb=confirmCallback;confirmCallback=null;if(ok&&cb)cb()}
+function fresh(){return {members:seed.map(([id,name])=>({id:String(id),name})),officers:[],responses:{},history:[],requests:[]}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){return fresh()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function stamp(){return new Date().toLocaleString()}
+function log(action,member,detail=''){db.history.unshift({time:stamp(),officer:currentUser,action,member:member||'',detail});save()}
+function sendAccessRequest(){let n=document.getElementById('requestName').value.trim();if(!n)return alert('Enter your name');if(db.officers.includes(n))return alert('Your access is already approved. Select Officer and log in.');if(db.requests.some(r=>r.name.toLowerCase()===n.toLowerCase()&&r.status==='Pending'))return alert('Your request is already pending with Admin.');db.requests.push({name:n,status:'Pending',time:stamp()});save();alert('Access request sent. Admin approval is required before Officer login.');document.getElementById('requestName').value=''}
+const ADMIN_OWNER_KEY='vitthal_mandir_admin_owner_v1';
+const REMEMBER_LOGIN_KEY='vitthal_mandir_remembered_login_v1';
+function roleChanged(){const admin=document.getElementById('role').value==='admin';document.getElementById('adminPasswordRow').classList.toggle('hidden',!admin);document.getElementById('continueBtn').classList.toggle('hidden',admin);document.getElementById('requestAccessRow').classList.toggle('hidden',admin);document.getElementById('loginName').classList.toggle('hidden',admin);if(admin)document.getElementById('loginName').value=ADMIN_NAME;document.getElementById('adminError').style.display='none';}
+function activateUser(role,name,remember=true){currentRole=role;currentUser=name;if(remember)localStorage.setItem(REMEMBER_LOGIN_KEY,JSON.stringify({role,name}));document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('who').textContent=(role==='admin'?'Admin':'Officer')+' · '+name;renderNav();show('Election')}
+function enterApp(){const selectedRole=document.getElementById('role').value;const enteredName=selectedRole==='admin'?ADMIN_NAME:document.getElementById('loginName').value.trim();if(!enteredName){alert('Enter your name');return}if(selectedRole==='admin'){const enteredPassword=document.getElementById('adminPassword').value;if(enteredPassword!==ADMIN_PASSWORD){document.getElementById('adminError').textContent='Incorrect password. Please try again.';document.getElementById('adminError').style.display='block';document.getElementById('adminPassword').focus();return}localStorage.setItem(ADMIN_OWNER_KEY,ADMIN_NAME);document.getElementById('adminError').style.display='none'}else if(!db.officers.includes(enteredName)){const req=db.requests.find(r=>r.name.toLowerCase()===enteredName.toLowerCase());if(req&&req.status==='Pending')return alert('Your access request is pending Admin approval.');if(req&&req.status==='Rejected')return alert('Your access request was rejected. Contact Admin.');return alert('Officer access is not approved. First submit Request Access below and wait for Admin approval.')}activateUser(selectedRole,enteredName,true)}
+function restoreRememberedLogin(){try{const saved=JSON.parse(localStorage.getItem(REMEMBER_LOGIN_KEY)||'null');if(!saved)return;if(saved.role==='admin'&&saved.name===ADMIN_NAME){activateUser('admin',ADMIN_NAME,false);return}if(saved.role==='officer'&&db.officers.includes(saved.name)){activateUser('officer',saved.name,false);return}localStorage.removeItem(REMEMBER_LOGIN_KEY)}catch(e){localStorage.removeItem(REMEMBER_LOGIN_KEY)}}
+function renderNav(){let tabs=currentRole==='admin'?['Dashboard','Election','Members','Officers','History','Admin','Account']:['Election','My Progress','My History','Account'];document.getElementById('nav').innerHTML=tabs.map(t=>`<button class="${tab===t?'':'secondary'}" onclick="show('${t}')">${t}</button>`).join('')}
+let openOfficer=null;
+function show(t){if(t!=='Officers')openOfficer=null;tab=t;renderNav();let v=document.getElementById('view');if(t==='Election')v.innerHTML=election();else if(t==='My Progress')v.innerHTML=progress();else if(t==='My History')v.innerHTML=historyView(false);else if(t==='Account')v.innerHTML=accountView();else if(t==='Dashboard')v.innerHTML=dashboard();else if(t==='Members')v.innerHTML=membersView();else if(t==='Officers')v.innerHTML=officersView();else if(t==='History')v.innerHTML=historyView(true);else if(t==='Admin')v.innerHTML=adminView();attachSearch();if(t==='Members')renderMemberRows();if(t==='Officers'&&openOfficer)officerDetail(openOfficer)}
+function accountView(){return `<div class="card account-card"><h2>Account</h2><div class="account-info"><div><span class="muted">Name</span><b>${esc(currentUser)}</b></div><div><span class="muted">Role</span><b>${currentRole==='admin'?'Admin':'Officer'}</b></div></div></div><div class="card"><h2>Download Records</h2><p class="muted">${currentRole==='admin'?'Admin can download records for all officers together or select one officer.':'Download your marked entries or the complete member list.'} Choose Marked or All and sorting before downloading.</p><div class="download-grid"><label>Records<select id="electionScope"><option value="Marked">Marked only</option><option value="All">All members</option></select></label><label>Sort by<select id="sort"><option value="name">Name A–Z</option><option value="surname">Surname A–Z</option><option value="id">ID</option></select></label>${currentRole==='admin'?`<label>Officer<select id="accountOfficer"><option value="ALL">All Officers</option>${db.officers.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select></label>`:''}</div><div class="row" style="margin-top:14px"><button onclick="exportElection('PDF')">Download PDF</button><button class="secondary" onclick="exportElection('XLSX')">Download Excel</button><button class="secondary" onclick="exportElection('CSV')">Download CSV</button></div></div><div class="card"><h2>Session</h2><p class="muted">You are signed in as ${currentRole==='admin'?'Admin':'Officer'}.</p><button class="danger" onclick="logout()">Logout</button></div>`}
+function logout(){askConfirm('Are you sure you want to log out? You will need to sign in again next time.','Log Out',()=>{localStorage.removeItem(REMEMBER_LOGIN_KEY);currentRole='';currentUser='';document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden');document.getElementById('role').value='officer';document.getElementById('loginName').value='';document.getElementById('loginName').classList.remove('hidden');document.getElementById('adminPassword').value='';roleChanged();document.getElementById('who').textContent='Not signed in'})}
+function responseCount(){let vals=db.members.map(m=>db.responses[m.id]).filter(Boolean);return {marked:vals.length,yes:vals.filter(x=>x.value==='YES').length,no:vals.filter(x=>x.value==='NO').length}}
+function election(){let filterLabel=dashboardFilter==='YES'?'YES Members':dashboardFilter==='NO'?'NO Members':dashboardFilter==='MARKED'?'Marked Members':dashboardFilter==='UNMARKED'?'Not Marked Members':'';return `<div class="card"><div class="section-head"><div><h2>Election${filterLabel?' — '+filterLabel:''}</h2><p class="muted">Total Members: <b>${db.members.length}</b></p></div>${filterLabel?'<button class="small secondary" onclick="dashboardFilter=\'\';show(\'Election\')">Show All</button>':''}</div><div class="toolbar">${micBox('search','Search by ID, Marathi or English name','')}<label>Sort by <select id="sort" onchange="renderRows()"><option value="name">Name A–Z</option><option value="surname">Surname A–Z</option><option value="id">ID</option></select></label></div><div class="muted" id="electionShown" style="margin-top:8px"></div></div><div class="card"><div id="rows" class="election-list"></div></div>`}
+/* Marathi + English name search */
+const DV_C={'क':'k','ख':'kh','ग':'g','घ':'gh','ङ':'n','च':'ch','छ':'chh','ज':'j','झ':'jh','ञ':'n','ट':'t','ठ':'th','ड':'d','ढ':'dh','ण':'n','त':'t','थ':'th','द':'d','ध':'dh','न':'n','प':'p','फ':'f','ब':'b','भ':'bh','म':'m','य':'y','र':'r','ऱ':'r','ल':'l','ळ':'l','व':'v','श':'sh','ष':'sh','स':'s','ह':'h'};
+const DV_V={'अ':'a','आ':'a','इ':'i','ई':'i','उ':'u','ऊ':'u','ऋ':'ru','ए':'e','ऐ':'ai','ओ':'o','औ':'au','ऍ':'e','ऑ':'o'};
+const DV_M={'ा':'a','ि':'i','ी':'i','ु':'u','ू':'u','ृ':'ru','े':'e','ै':'ai','ो':'o','ौ':'au','ॅ':'e','ॉ':'o'};
+const cleanText=t=>String(t||'').normalize('NFC').toLowerCase().replace(/[\u200c\u200d\u093c]/g,'').replace(/[०-९]/g,d=>'०१२३४५६७८९'.indexOf(d));
+function romanWord(w,dropSchwa){w=w.replace(/ज्ञ/g,'द्न्य');let u=[];for(const ch of w){let p=u[u.length-1];if(DV_C[ch])u.push({c:DV_C[ch],v:'a',inh:true});else if(DV_M[ch]&&p){p.v=DV_M[ch];p.inh=false}else if(ch==='्'&&p){p.v='';p.inh=false}else if(DV_V[ch])u.push({c:'',v:DV_V[ch]});else if(ch==='ं'||ch==='ँ')u.push({c:'n',v:''});else if(ch!=='ः')u.push({c:ch,v:''})}
+if(dropSchwa)for(let i=u.length-1;i>0;i--){let x=u[i],n=u[i+1];if(x.inh&&x.v&&(!n||(u[i-1].v&&n.c&&n.v)))x.v=''}return u.map(x=>x.c+x.v).join('')}
+const foldKey=t=>t.replace(/aa/g,'a').replace(/ee/g,'i').replace(/oo/g,'u').replace(/w/g,'v').replace(/z/g,'j').replace(/ph/g,'f').replace(/chh/g,'ch').replace(/sh/g,'s').replace(/([td])h/g,'$1').replace(/([kgjb])h/g,'$1').replace(/vh/g,'v').replace(/(gny|jny)/g,'dny').replace(/m(?=[bp])/g,'n').replace(/([a-z])\1+/g,'$1');
+const nameCache=new Map();
+function searchInfo(m){let k=m.id+'|'+m.name,v=nameCache.get(k);if(!v){let raw=cleanText(m.id+' '+m.name),words=raw.split(/\s+/);v={raw,deva:/[\u0904-\u0939]/.test(raw),key:foldKey(words.map(w=>romanWord(w,true)).join(' ')+' | '+words.map(w=>romanWord(w,false)).join(' '))};nameCache.set(k,v)}return v}
+function makeMatcher(q){let t=cleanText(q).split(/[\s.,]+/).filter(Boolean).map(w=>{let d=/[\u0900-\u097f]/.test(w);return {w,d,key:foldKey(d?romanWord(w,true):w)}});return m=>{let i=searchInfo(m);return t.every(x=>i.raw.includes(x.w)||((!x.d||!i.deva)&&i.key.includes(x.key)))}}
+/* PDF file: pages are drawn on canvas so Marathi letters render correctly */
+async function makePDF(title,info,rows,file){try{const W=1000,H=1414,cols=[80,370,90,190,190],pages=[];let c=document.createElement('canvas');c.width=W;c.height=H;let g=c.getContext('2d'),y;
+const wrap=(t,w)=>{let out=[],l='';for(const word of String(t).split(' ')){let n=l?l+' '+word:word;if(l&&g.measureText(n).width>w){out.push(l);l=word}else l=n}out.push(l);return out};
+const row=(r,bold)=>{g.font=(bold?'bold ':'')+'17px sans-serif';let cells=r.map((v,i)=>wrap(v,cols[i]-12)),h=Math.max(...cells.map(a=>a.length))*23+10,x=40;cells.forEach((a,i)=>{g.strokeRect(x,y,cols[i],h);a.forEach((l,j)=>g.fillText(l,x+6,y+23+j*23,cols[i]-12));x+=cols[i]});y+=h};
+const start=()=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#000';g.strokeStyle='#999';g.font='bold 24px sans-serif';g.fillText(title,40,55);g.font='16px sans-serif';g.fillText(info+' | Page '+(pages.length+1),40,85);y=105;row(rows[0],true)};
+const end=()=>pages.push(atob(c.toDataURL('image/jpeg',.82).split(',')[1]));
+start();for(let i=1;i<rows.length;i++){if(y>H-110){end();await new Promise(r=>setTimeout(r));start()}row(rows[i])}end();
+let out='%PDF-1.4\n',off=[];const obj=(n,body)=>{off[n]=out.length;out+=n+' 0 obj\n'+body+'\nendobj\n'};
+obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Count '+pages.length+'/Kids['+pages.map((p,i)=>(3+i*3)+' 0 R').join(' ')+']>>');
+pages.forEach((img,i)=>{let n=3+i*3,draw='q 595 0 0 842 0 0 cm /I Do Q';obj(n,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I '+(n+2)+' 0 R>>>>/Contents '+(n+1)+' 0 R>>');obj(n+1,'<</Length '+draw.length+'>>\nstream\n'+draw+'\nendstream');obj(n+2,'<</Type/XObject/Subtype/Image/Width '+W+'/Height '+H+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+img.length+'>>\nstream\n'+img+'\nendstream')});
+let x=out.length;out+='xref\n0 '+off.length+'\n0000000000 65535 f \n'+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<</Size '+off.length+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF';
+downloadBlob(new Blob([Uint8Array.from(out,ch=>ch.charCodeAt(0))],{type:'application/pdf'}),file)}catch(e){alert('PDF could not be created: '+e.message)}}
+function attachSearch(){let s=document.getElementById('search');if(s)s.addEventListener('input',()=>{clearTimeout(s.t);s.t=setTimeout(renderRows,150)});if(tab==='Election')renderRows()}
+function renderRows(){let body=document.getElementById('rows');if(!body)return;let q=(document.getElementById('search')?.value||'').toLowerCase(),sort=document.getElementById('sort')?.value||'name',hit=makeMatcher(q);let arr=db.members.filter(m=>{let r=db.responses[m.id];let matches=dashboardFilter==='YES'?r?.value==='YES':dashboardFilter==='NO'?r?.value==='NO':dashboardFilter==='MARKED'?!!r:dashboardFilter==='UNMARKED'?!r:true;return matches&&hit(m)});arr.sort((a,b)=>sort==='id'?Number(a.id)-Number(b.id):sort==='surname'?a.name.split(' ').slice(-1)[0].localeCompare(b.name.split(' ').slice(-1)[0],'mr'):a.name.localeCompare(b.name,'mr'));let shown=document.getElementById('electionShown');if(shown)shown.textContent=`Showing ${arr.length} members`;body.innerHTML=arr.map(m=>{let r=db.responses[m.id];let own=r&&r.uid===ME.id;let nameLines=m.name.trim().split(/\s+/).map(part=>`<span>${esc(part)}</span>`).join('');let action=r?(currentRole==='admin'?`<button class="small secondary" onclick="undo('${esc(m.id)}')">Undo</button>`:`<span class="muted">Locked</span>`):`<button class="small good" onclick="mark('${esc(m.id)}','YES')">YES</button><button class="small danger" onclick="mark('${esc(m.id)}','NO')">NO</button>`;return `<div class="election-item"><div class="election-person"><div class="election-id">ID ${esc(m.id)}</div><div class="membername election-name">${nameLines}</div><div class="election-meta">${r?`<b class="${r.value==='YES'?'yes':'no'}">${r.value}</b> · Marked by ${esc(r.officer)}${own?' (you)':''}`:'Not marked'}</div></div><div class="election-actions">${action}</div></div>`}).join('')}
+function mark(id,value){if(db.responses[id])return;db.responses[id]={value,officer:currentUser,time:stamp()};log('Marked '+value,id);show(tab)}
+function changeTo(id,value){let r=db.responses[id];if(!r||r.officer!==currentUser)return alert('Only the officer who marked this entry can change it.');if(r.value===value)return;r.value=value;r.time=stamp();log('Changed to '+value,id);show(tab)}
+function undo(id){let r=db.responses[id];if(!r||r.officer!==currentUser)return alert('Only the officer who marked this entry can undo it.');askConfirm('Are you sure you want to undo this YES/NO entry?','Undo',()=>{delete db.responses[id];log('Undid response',id);show(tab)})}
+function progress(){let c=responseCount(),mine=Object.values(db.responses).filter(r=>r.uid===ME.id);return `<div class="card"><h2>My Progress</h2><div class="stats"><div class="stat">Total Members<b>${db.members.length}</b></div><div class="stat">Marked by me<b>${mine.length}</b></div><div class="stat">YES<b>${mine.filter(x=>x.value==='YES').length}</b></div><div class="stat">NO<b>${mine.filter(x=>x.value==='NO').length}</b></div></div></div><div class="card"><h3>My Marked Members</h3>${mine.map(r=>{let id=Object.keys(db.responses).find(k=>db.responses[k]===r),m=db.members.find(x=>x.id===id);return `<p>${esc(id)} · ${esc(m?.name||'Deleted member')} — <b>${r.value}</b></p>`}).join('')||'No entries yet'}</div>`}
+function openDashboardFilter(value){dashboardFilter=value;show('Election')}
+function dashboard(){
+  let c=responseCount();
+  return `<div class="card"><h2>Admin Dashboard</h2><div class="stats"><div class="stat">Total Members<b>${db.members.length}</b></div><div class="stat">Officers<b>${db.officers.length}</b></div><div class="stat" onclick="openDashboardFilter('MARKED')" style="cursor:pointer">Marked <span class="muted">↗</span><b>${c.marked}</b></div><div class="stat" onclick="openDashboardFilter('YES')" style="cursor:pointer">YES <span class="muted">↗</span><b>${c.yes}</b></div><div class="stat" onclick="openDashboardFilter('NO')" style="cursor:pointer">NO <span class="muted">↗</span><b>${c.no}</b></div><div class="stat" onclick="openDashboardFilter('UNMARKED')" style="cursor:pointer">Not Marked <span class="muted">↗</span><b>${Math.max(0,db.members.length-c.marked)}</b></div></div><p class="muted" style="margin:10px 0 0">YES, NO, Marked ya Not Marked ke number par tap karke member list dekhein.</p></div><div class="card"><p>Access requests, officer records, full history, member import and exports are available in Admin.</p></div>`;
+}
+function membersView(){let counts=responseCount();return `<div class="card"><div class="section-head"><h2>Members</h2><button class="danger" onclick="deleteAllMembers()">Delete All</button></div><div class="stats" style="margin-bottom:12px"><div class="stat">Total Members<b>${db.members.length}</b></div><div class="stat">YES<b>${counts.yes}</b></div><div class="stat">NO<b>${counts.no}</b></div><div class="stat">Not Marked<b>${Math.max(0,db.members.length-counts.marked)}</b></div></div><div class="row"><input id="newId" placeholder="Member ID"><input id="newName" placeholder="Full Marathi name"><button onclick="addMember()">Add Member</button></div><hr><div class="row"><input type="file" id="excelFile" accept=".xlsx,.xls,.csv"><button class="secondary" onclick="importFile()">Import Excel / CSV</button><button class="secondary" onclick="template()">CSV Template</button></div><p class="muted">CSV imports offline. XLSX/XLS needs internet to load the spreadsheet reader. Select the file here; do not open it separately.</p><div class="toolbar" style="margin:12px 0">${micBox('memberSearch','Search by ID or member name','renderMemberRows()')}<label>Sort by <select id="memberSort" onchange="renderMemberRows()"><option value="name">Name A–Z</option><option value="surname">Surname A–Z</option><option value="id">ID</option></select></label></div><div class="muted" id="memberShown" style="margin-bottom:8px"></div><div class="tablewrap"><table><thead><tr><th>ID</th><th>Name</th><th>Action</th></tr></thead><tbody id="memberRows"></tbody></table></div></div>`}
+function renderMemberRows(){let body=document.getElementById('memberRows');if(!body)return;let q=(document.getElementById('memberSearch')?.value||'').toLowerCase(),sort=document.getElementById('memberSort')?.value||'name';let arr=db.members.filter(makeMatcher(q));arr.sort((a,b)=>sort==='id'?Number(a.id)-Number(b.id):sort==='surname'?a.name.split(' ').slice(-1)[0].localeCompare(b.name.split(' ').slice(-1)[0],'mr'):a.name.localeCompare(b.name,'mr'));document.getElementById('memberShown').textContent=`Showing ${arr.length} of ${db.members.length} members`;body.innerHTML=arr.map(m=>`<tr><td>${esc(m.id)}</td><td>${esc(m.name)}</td><td><button class="small danger" onclick="deleteMember('${esc(m.id)}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="3">No members found</td></tr>'}
+function addMember(){let id=document.getElementById('newId').value.trim(),name=document.getElementById('newName').value.trim();if(!id||!name)return alert('Enter both ID and name');if(db.members.some(m=>m.id===id))return alert('Duplicate ID');db.members.push({id,name});log('Added member',id,name);show('Members')}
+function deleteMember(id){if(!confirm('Delete member from current list? Existing history is kept.'))return;db.members=db.members.filter(m=>m.id!==id);log('Deleted member from list',id);show('Members')}
+function deleteAllMembers(){if(!db.members.length)return alert('Member list is already empty.');const count=db.members.length;askConfirm(`First confirmation: Delete all ${count} members from the member list? Existing YES/NO responses and history will be kept.`, 'Continue', ()=>{askConfirm(`Final confirmation: Permanently remove all ${count} members from this list? This cannot be undone.`, 'Delete All', ()=>{db.members=[];log('Deleted all members from list','',`${count} members removed; YES/NO responses and history kept`);show('Members')})})}
+function template(){let blob=new Blob(['ID,Name\n1001,नाव येथे लिहा'],{type:'text/csv;charset=utf-8'});downloadBlob(blob,'VitthalMandir_Template.csv')}
+function downloadBlob(blob,name){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+async function importFile(){let f=document.getElementById('excelFile').files[0];if(!f)return alert('Select an Excel or CSV file first');try{let rows;if(f.name.toLowerCase().endsWith('.csv')){let txt=await f.text();rows=txt.trim().split(/\\r?\\n/).map(line=>line.split(','))}else{if(!window.XLSX){await loadSheetJS()}let data=await f.arrayBuffer(),wb=XLSX.read(data),ws=wb.Sheets[wb.SheetNames[0]];rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false})}let added=0,skipped=0;rows.forEach((r,i)=>{if(i===0&&String(r[0]).toLowerCase().includes('id'))return;let id=String(r[0]??'').trim(),name=String(r[1]??'').trim();if(!id||!name||db.members.some(m=>m.id===id)){skipped++;return}db.members.push({id,name});added++});log('Imported members','',`Added ${added}, skipped ${skipped}`);save();alert(`Import complete\\nAdded: ${added}\\nSkipped: ${skipped}`);show('Members')}catch(e){alert('Import failed: '+e.message)}}
+function loadSheetJS(){return new Promise((resolve,reject)=>{let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('Could not load Excel reader. For XLSX, connect to internet or save as CSV.'));document.head.appendChild(s)})}
+function officersView(){return `<div class="card"><h2>Officers</h2><p class="muted">Officer list is created from officer access. Select an officer to see their separate history and export their entries. Removing an officer blocks future login; their old YES/NO entries and history are kept.</p>${db.officers.map(o=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0"><b>${esc(o)}</b><span class="actions"><button class="small secondary" data-o="${esc(o)}" onclick="officerDetail(this.dataset.o)">View History & Entries</button><button class="small secondary" onclick="exportData('CSV','Marked','${esc(o)}')">Download CSV</button><button class="small danger" onclick="removeOfficer('${esc(o)}')">Remove Officer</button></span></div>`).join('')||'<p class="muted">No officers approved yet.</p>'}</div><div id="officerDetail"></div>`}
+function removeOfficer(o){if(!db.officers.includes(o))return;askConfirm(`Remove ${o} as an Officer? They will no longer be able to log in. Their existing YES/NO entries and History will be kept.`, 'Remove Officer', ()=>{db.officers=db.officers.filter(x=>x!==o);try{const saved=JSON.parse(localStorage.getItem(REMEMBER_LOGIN_KEY)||'null');if(saved?.role==='officer'&&saved.name===o)localStorage.removeItem(REMEMBER_LOGIN_KEY)}catch(e){}log('Removed officer access','',o);show('Officers')})}
+function officerDetail(o){const panel=document.getElementById('officerDetail');if(!panel)return;if(panel.dataset.openOfficer===o){panel.innerHTML='';delete panel.dataset.openOfficer;openOfficer=null;return}let rs=Object.entries(db.responses).filter(([id,r])=>r.officer===o);let hist=db.history.filter(h=>h.officer===o);panel.dataset.openOfficer=o;openOfficer=o;panel.innerHTML=`<div class="card"><h2>${esc(o)} — Individual Records</h2><p>Entries: ${rs.length} · YES: ${rs.filter(x=>x[1].value==='YES').length} · NO: ${rs.filter(x=>x[1].value==='NO').length}</p><div class="row"><button onclick="exportData('PDF','Marked','${esc(o)}')">PDF</button><button onclick="exportData('CSV','Marked','${esc(o)}')">Excel / CSV</button></div><h3>Marked Entries</h3>${rs.map(([id,r])=>`<p>${esc(id)} · ${esc(db.members.find(m=>m.id===id)?.name||'Deleted member')} — ${r.value}</p>`).join('')||'No entries'}<h3>Officer History</h3>${historyRows(hist)}</div>`}
+function historyRows(list){return `<div class="tablewrap"><table><thead><tr><th>Date & Time</th><th>Officer</th><th>Action</th><th>Member ID</th><th>Details</th></tr></thead><tbody>${list.map(h=>`<tr><td>${esc(h.time)}</td><td>${esc(h.officer)}</td><td>${esc(h.action)}</td><td>${esc(h.member)}</td><td>${esc(h.detail)}</td></tr>`).join('')}</tbody></table></div>`}
+function deleteAllHistory(returnTo='History'){if(currentRole!=='admin')return;const count=db.history.length;if(!count)return alert('History is already empty.');askConfirm(`Delete all ${count} officer history records? YES/NO responses and member data will remain unchanged.`, 'Continue', ()=>{askConfirm(`Final confirmation: Permanently delete all ${count} officer history records? This cannot be undone.`, 'Delete History', ()=>{db.history=[];save();show(returnTo)})})}
+function deleteRequestHistory(){if(currentRole!=='admin')return;const count=db.requests.filter(r=>r.status!=='Pending').length;if(!count)return alert('Request history is already empty. Pending requests will be kept.');askConfirm(`Delete ${count} completed request history records? Pending requests will remain.`, 'Continue', ()=>{askConfirm(`Final confirmation: Permanently delete these ${count} request history records?`, 'Delete Request History', ()=>{db.requests=db.requests.filter(r=>r.status==='Pending');save();show('Admin')})})}
+function historyView(all){let list=all?db.history:db.history.filter(h=>h.uid===ME.id);return `<div class="card"><div class="section-head"><h2>${all?'All Officers History':'My History'}</h2>${all&&currentRole==='admin'?'<button class="small danger tiny-delete" onclick="deleteAllHistory()">Delete History</button>':''}</div><p class="muted">${all?'Admin can see every officer action.':'Only your own actions are shown here.'}</p>${historyRows(list)}</div>`}
+function adminView(){return `<div class="card"><h2>Admin Panel</h2><h3>Access Requests</h3>${db.requests.filter(r=>r.status==='Pending').map((r,i)=>`<p>${esc(r.name)} · ${esc(r.time)} <button class="small good" onclick="requestStatus(${i},'Approved')">Approve</button> <button class="small danger" onclick="requestStatus(${i},'Rejected')">Reject</button></p>`).join('')||'<p>No pending requests</p>'}<div class="section-head"><h3>Request History</h3><button class="small danger tiny-delete" onclick="deleteRequestHistory()">Delete History</button></div>${db.requests.filter(r=>!r.hidden).map(r=>`<p>${esc(r.name)} — ${esc(r.status)} — ${esc(r.time)}</p>`).join('')||'No requests'}</div><div class="card"><p class="muted">Access requests are submitted from the welcome screen. Only Admin can view and approve/reject them here. Downloads are available under Account.</p></div>`}
+function requestStatus(i,status){let r=db.requests.filter(x=>x.status==='Pending')[i];if(!r)return;r.status=status;if(status==='Approved'&&!db.officers.includes(r.name)){db.officers.push(r.name)}log('Request '+status,'',r.name);save();show('Admin')}
+function sendRequest(){let n=document.getElementById('requestName').value.trim();if(!n)return;db.requests.push({name:n,status:'Pending',time:stamp()});save();alert('Access request sent.')}
+
+roleChanged();restoreRememberedLogin();
+
+async function exportElection(type){let scope=document.getElementById('electionScope')?.value||'Marked';let sort=document.getElementById('sort')?.value||'name';let who=currentRole==='admin'?(document.getElementById('accountOfficer')?.value||'ALL'):currentUser;let list=db.members.filter(m=>scope==='All'||db.responses[m.id]);if(who!=='ALL')list=list.filter(m=>db.responses[m.id]?.officer===who);list.sort((a,b)=>sort==='id'?Number(a.id)-Number(b.id):sort==='surname'?a.name.split(' ').slice(-1)[0].localeCompare(b.name.split(' ').slice(-1)[0],'mr'):a.name.localeCompare(b.name,'mr'));let rows=[['ID','Name','Response','Marked By','Marked At'],...list.map(m=>{let r=db.responses[m.id];return [m.id,m.name,r?.value||'',r?.officer||'',r?.time||'']})];if(type==='PDF'){await makePDF('Vitthal Mandir — '+scope+' Records','Sorted by: '+sort+' | Generated: '+stamp(),rows,'VitthalMandir_'+scope+'_Sorted_'+sort+'.pdf')}else if(type==='CSV'){let csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');downloadBlob(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'VitthalMandir_'+scope+'_Sorted_'+sort+'.csv')}else{try{if(!window.XLSX)await loadSheetJS();let wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);XLSX.utils.book_append_sheet(wb,ws,'Election');XLSX.writeFile(wb,'VitthalMandir_'+scope+'_Sorted_'+sort+'.xlsx')}catch(e){alert('XLSX download needs internet. CSV fallback will download.');let csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');downloadBlob(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'VitthalMandir_'+scope+'_Sorted_'+sort+'.csv')}}}
+
+function exportData(type,scope,officer){let who=officer||document.getElementById('exportOfficer')?.value||'ALL',what=scope||document.getElementById('exportScope')?.value||'Marked';let list=db.members.filter(m=>what==='All'||db.responses[m.id]);if(who!=='ALL')list=list.filter(m=>db.responses[m.id]?.officer===who);let rows=[['ID','Name','Response','Marked By','Marked At'],...list.map(m=>{let r=db.responses[m.id];return [m.id,m.name,r?.value||'',r?.officer||'',r?.time||'']})];if(type==='PDF'){makePDF('Vitthal Mandir — '+what+' Records','Officer: '+who+' | Generated: '+stamp(),rows,'VitthalMandir_'+what+'_'+who+'.pdf')}else{let csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');downloadBlob(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'VitthalMandir_'+what+'_'+who+'.csv')}}
+
+/* ===== Supabase live layer (overrides the offline functions above) ===== */
+const fmt=t=>t?new Date(t).toLocaleString():'';
+function lmsg(t,good){const e=document.getElementById('loginMsg');e.textContent=t;e.style.display=t?'block':'none';e.style.color=good?'#16834a':'#b42318'}
+function roleChanged(){}
+function save(){}
+function load(){return fresh()}
+function redraw(){if(tab==='Election')renderRows();else show(tab)}
+function log(a,m,d){const mm=db.members.find(x=>x.id===m);return sb.from('history').insert({action:a,member_id:m||null,member_name:mm?mm.name:null,detail:d||null}).then(()=>{},()=>{})}
+async function fetchAll(t,o){let out=[],f=0;for(;;){const {data,error}=await sb.from(t).select('*').order(o).range(f,f+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;f+=1000}return out}
+async function loadAll(){
+ const [ms,rs]=await Promise.all([fetchAll('members','id'),fetchAll('responses','member_id')]);
+ let ps=[];if(ME.role==='admin'){ps=(await sb.from('profiles').select('*')).data||[]}
+ const hs=(await sb.from('history').select('*').order('at',{ascending:false}).limit(1000)).data||[];
+ db.members=ms.map(m=>({id:m.id,name:m.name}));
+ db.responses={};rs.forEach(r=>{db.responses[r.member_id]={value:r.value,officer:r.marked_by_name,uid:r.marked_by,time:fmt(r.marked_at)}});
+ db.profiles=ps;
+ db.officers=ps.filter(p=>p.role==='officer'&&p.status==='approved').map(p=>p.name);
+ db.requests=ps.filter(p=>p.role==='officer').map(p=>({id:p.id,name:p.name,status:p.status.charAt(0).toUpperCase()+p.status.slice(1),time:fmt(p.created_at),hidden:!!p.request_hidden}));
+ db.history=hs.map(h=>({time:fmt(h.at),officer:h.officer_name,uid:h.officer_id,action:h.action,member:h.member_id||'',detail:((h.member_name||'')+' '+(h.detail||'')).trim()}))}
+function stopLive(){if(chan){sb.removeChannel(chan);chan=null}}
+function startLive(){stopLive();chan=sb.channel('vm-live').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(reloadT);reloadT=setTimeout(refresh,500)}).subscribe()}
+async function refresh(){if(!ME)return;try{await loadAll()}catch(e){return}if(tab==='Election')renderRows();else if(tab==='Members')renderMemberRows();else if(tab!=='Account')show(tab)}
+async function manualRefresh(){if(!ME)return;const b=document.getElementById('updateBtn');if(b){b.disabled=true;b.textContent='Updating...'}try{await loadAll();if(tab==='Election')renderRows();else if(tab==='Members')renderMemberRows();else show(tab);if(b)b.textContent='Updated'}catch(e){alert('Update failed: '+e.message);if(b)b.textContent='Update'}finally{if(b)setTimeout(()=>{b.disabled=false;b.textContent='Update'},900)}}
+function activateUser(role,name){currentRole=role;currentUser=name;document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('updateBtn').classList.remove('hidden');document.getElementById('who').textContent=(role==='admin'?'Admin':'Officer')+' · '+name;tab='Election';renderNav();show('Election')}
+async function enter(session){
+ const {data:p,error}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
+ if(error||!p){await sb.auth.signOut();lmsg('Could not read your profile: '+(error?error.message:'no profile row found for this login'));return false}
+ if(p.status==='pending'){await sb.auth.signOut();lmsg('Your access request is pending Admin approval.');return false}
+ if(p.status!=='approved'){await sb.auth.signOut();lmsg('Your access request was rejected. Contact Admin.');return false}
+ ME={id:p.id,name:p.name,role:p.role};
+ try{await loadAll()}catch(e){await sb.auth.signOut();ME=null;lmsg('Could not load data: '+e.message);return false}
+ startLive();activateUser(p.role,p.name);return true}
+function toggleRequestAccess(open){document.getElementById('requestAccessForm').classList.toggle('hidden',!open);document.getElementById('requestAccessToggle').classList.toggle('hidden',open);if(open)document.getElementById('rName').focus()}
+function loginRole(){const a=document.getElementById('lRole').value==='admin';document.getElementById('offRow').classList.toggle('hidden',a);document.getElementById('admRow').classList.toggle('hidden',!a);lmsg('')}
+function normName(n){return String(n||'').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase()}
+function h53(str,seed){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(16).padStart(14,'0')}
+function offEmail(n){const k=normName(n);return 'u'+h53(k,1)+h53(k,2)+'@vitthal-mandir.app'}
+async function doLogin(){if(!sb)return lmsg('Could not load Supabase. Check your internet connection.');
+ const admin=document.getElementById('lRole').value==='admin';let email,pw;
+ if(admin){email=document.getElementById('lEmail').value.trim();pw=document.getElementById('lPass').value;if(!email||!pw)return lmsg('Enter email and password')}
+ else{const n=document.getElementById('lName').value,pin=document.getElementById('lPin').value.trim();if(!normName(n)||!/^\d{4,6}$/.test(pin))return lmsg('Enter your name and your 4 to 6 digit PIN.');email=offEmail(n);pw='vm-'+pin}
+ lmsg('Signing in...',true);const {data,error}=await sb.auth.signInWithPassword({email,password:pw});
+ if(error)return lmsg(/invalid login/i.test(error.message)?(admin?'Wrong email or password.':'Wrong name or PIN. If you just requested access, wait for Admin approval.'):error.message);
+ if(await enter(data.session)){lmsg('');document.getElementById('lPin').value='';document.getElementById('lPass').value=''}}
+async function doRequest(){if(!sb)return lmsg('Could not load Supabase. Check your internet connection.');
+ const name=document.getElementById('rName').value.trim().replace(/\s+/g,' '),pin=document.getElementById('rPin').value.trim(),pin2=document.getElementById('rPin2').value.trim();
+ if(!name)return lmsg('Enter your full name.');if(!/^\d{4,6}$/.test(pin))return lmsg('PIN must be 4 to 6 digits.');if(pin!==pin2)return lmsg('The two PINs do not match.');
+ const {error}=await sb.auth.signUp({email:offEmail(name),password:'vm-'+pin,options:{data:{name}}});
+ if(error)return lmsg(/already registered/i.test(error.message)?'This name already has an account. Use the Login above, or add your surname or an initial to the name.':error.message);
+ await sb.auth.signOut();lmsg('Access request sent. After Admin approves it, log in with the same name and PIN.',true)}
+async function restoreRememberedLogin(){try{if(!sb)return;const {data}=await sb.auth.getSession();if(data.session)await enter(data.session)}catch(e){}}
+function logout(){askConfirm('Are you sure you want to log out? You will need to sign in again next time.','Log Out',async()=>{stopLive();try{await sb.auth.signOut()}catch(e){}ME=null;currentRole='';currentUser='';db=fresh();document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden');document.getElementById('updateBtn').classList.add('hidden');document.getElementById('who').textContent='Not signed in'})}
+async function mark(id,value){const r=db.responses[id];
+ if(r&&r.uid!==ME.id)return alert('Already marked by '+r.officer+'. Only that officer can change it.');if(r&&r.value===value)return;
+ const {error}=r?await sb.from('responses').update({value}).eq('member_id',id):await sb.from('responses').insert({member_id:id,value});
+ if(error)return alert('Could not save: '+error.message);
+ db.responses[id]={value,officer:ME.name,uid:ME.id,time:fmt(new Date())};await log(r?'Changed to '+value:'Marked '+value,id);redraw()}
+function changeTo(id,value){mark(id,value)}
+function undo(id){const r=db.responses[id];if(!r||r.uid!==ME.id)return alert('Only the officer who marked this entry can undo it.');
+ askConfirm('Are you sure you want to undo this YES/NO entry?','Undo',async()=>{const {error}=await sb.from('responses').delete().eq('member_id',id);if(error)return alert(error.message);delete db.responses[id];await log('Undid response',id);redraw()})}
+async function addMember(){const id=document.getElementById('newId').value.trim(),name=document.getElementById('newName').value.trim();
+ if(!id||!name)return alert('Enter both ID and name');if(db.members.some(m=>m.id===id))return alert('Duplicate ID');
+ const {error}=await sb.from('members').insert({id,name});if(error)return alert('Could not add: '+error.message);
+ db.members.push({id,name});await log('Added member',id,name);show('Members')}
+async function deleteMember(id){if(!confirm('Delete this member from the current list? Their YES/NO entry is removed. History is kept.'))return;
+ await log('Deleted member from list',id);const {error}=await sb.from('members').delete().eq('id',id);if(error)return alert(error.message);
+ db.members=db.members.filter(m=>m.id!==id);delete db.responses[id];show('Members')}
+function deleteAllMembers(){if(!db.members.length)return alert('Member list is already empty.');const count=db.members.length;
+ askConfirm(`First confirmation: Delete all ${count} members from the list? Their YES/NO entries are removed. History is kept.`,'Continue',()=>{askConfirm(`Final confirmation: Permanently remove all ${count} members? This cannot be undone.`,'Delete All',async()=>{
+  await log('Deleted all members from list','',`${count} members removed; history kept`);const {error}=await sb.from('members').delete().neq('id','');if(error)return alert(error.message);db.members=[];db.responses={};show('Members')})})}
+async function importFile(){const f=document.getElementById('excelFile').files[0];if(!f)return alert('Select an Excel or CSV file first');
+ try{let rows;if(f.name.toLowerCase().endsWith('.csv')){const txt=await f.text();rows=txt.replace(/^\ufeff/,'').trim().split(/\r?\n/).map(l=>l.split(','))}
+ else{if(!window.XLSX)await loadSheetJS();const wb=XLSX.read(await f.arrayBuffer());rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false})}
+ const have=new Set(db.members.map(m=>m.id)),add=[];let skipped=0;
+ rows.forEach((r,i)=>{if(i===0&&String(r[0]).toLowerCase().includes('id'))return;const id=String(r[0]??'').trim(),name=String(r[1]??'').trim();if(!id||!name||have.has(id)){skipped++;return}have.add(id);add.push({id,name})});
+ for(let i=0;i<add.length;i+=500){const {error}=await sb.from('members').insert(add.slice(i,i+500));if(error)throw error}
+ await log('Imported members','',`Added ${add.length}, skipped ${skipped}`);await refresh();alert(`Import complete\nAdded: ${add.length}\nSkipped: ${skipped}`);show('Members')}catch(e){alert('Import failed: '+e.message)}}
+async function requestStatus(i,status){const r=db.requests.filter(x=>x.status==='Pending')[i];if(!r)return;
+ const {error}=await sb.from('profiles').update({status:status.toLowerCase()}).eq('id',r.id);if(error)return alert(error.message);await log('Request '+status,'',r.name);await refresh()}
+function removeOfficer(o){const p=(db.profiles||[]).find(x=>x.name===o&&x.role==='officer'&&x.status==='approved');if(!p)return;
+ askConfirm(`Remove ${o} as an Officer? They will no longer be able to log in. Their existing YES/NO entries and History will be kept.`,'Remove Officer',async()=>{const {error}=await sb.from('profiles').update({status:'rejected'}).eq('id',p.id);if(error)return alert(error.message);await log('Removed officer access','',o);await refresh()})}
+function twoConfirm(first,final,yes,fn){if(currentRole!=='admin')return;askConfirm(first,'Continue',()=>askConfirm(final,yes,fn))}
+function deleteAllHistory(){twoConfirm('Delete the entire History tab? Request History and current YES/NO status will be kept.','Final confirmation: Permanently delete all History records? This cannot be undone.','Delete History',async()=>{const {data,error}=await sb.rpc('clear_marking_history');if(error)return alert('Could not delete: '+error.message);await refresh();alert(data+' history records deleted.')})}
+function deleteRequestHistory(){twoConfirm('Delete approved/rejected request history? Pending requests and officer accounts will be kept.','Final confirmation: Permanently clear the request history? This cannot be undone.','Delete Request History',async()=>{const {data,error}=await sb.rpc('clear_request_history');if(error)return alert('Could not delete: '+error.message);await refresh();alert(data+' request records deleted.')})}
+
+/* ===== Faster YES/NO: show result right after the save; write History in the background; no flicker ===== */
+const localOv={};
+async function mark(id,value){const r=db.responses[id];
+ if(r&&r.uid!==ME.id)return alert('Already marked by '+r.officer+'. Only that officer can change it.');if(r&&r.value===value)return;
+ const {error}=r?await sb.from('responses').update({value}).eq('member_id',id):await sb.from('responses').insert({member_id:id,value});
+ if(error)return alert('Could not save: '+error.message);
+ db.responses[id]={value,officer:ME.name,uid:ME.id,time:fmt(new Date())};localOv[id]={r:db.responses[id],t:Date.now()};
+ redraw();log(r?'Changed to '+value:'Marked '+value,id)}
+function undo(id){if(currentRole!=='admin')return alert('Only Admin can undo entries.');const r=db.responses[id];if(!r)return alert('This entry is already not marked.');
+  askConfirm('Admin: Are you sure you want to undo this YES/NO entry?','Undo',async()=>{const {error}=await sb.from('responses').delete().eq('member_id',id);if(error)return alert('Undo failed: '+error.message+' (Supabase RLS policy may need to allow Admin deletion.)');delete db.responses[id];localOv[id]={r:null,t:Date.now()};redraw();log('Admin undid response',id)})}
+const _loadAllBase=loadAll;
+loadAll=async function(){await _loadAllBase();const n=Date.now();Object.keys(localOv).forEach(id=>{const o=localOv[id];if(n-o.t>8000){delete localOv[id];return}if(o.r===null)delete db.responses[id];else db.responses[id]=o.r})};
+/* ===== Voice search (mic) ===== */
+let voiceLang='mr-IN',voiceRec=null;
+function micBox(id,ph,oninput){return `<div class="searchbox"><input id="${id}" type="text" placeholder="${ph}"${oninput?` oninput="${oninput}"`:''}><button type="button" class="vbtn vmic" title="Voice search" aria-label="Voice search" onclick="voiceSearch('${id}',this)"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button></div>`}
+let voiceTimer=null;
+function voiceUI(){clearTimeout(voiceTimer);document.querySelectorAll('.vmic.listening').forEach(b=>b.classList.remove('listening'))}
+function voiceSearch(id,btn){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR)return alert('Voice search is not supported in this browser. Please use Chrome.');
+ if(voiceRec){const old=voiceRec;try{old.stop()}catch(e){}setTimeout(()=>{if(voiceRec===old){try{old.abort()}catch(e){}voiceRec=null;voiceUI()}},1500);return}
+ const inp=document.getElementById(id);if(!inp)return;
+ const r=new SR();voiceRec=r;r.lang=voiceLang;r.continuous=false;r.interimResults=true;r.maxAlternatives=1;
+ btn.classList.add('listening');
+ r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;inp.value=t.trim();inp.dispatchEvent(new Event('input',{bubbles:true}))};
+ r.onspeechend=()=>{try{r.stop()}catch(e){}};
+ r.onerror=e=>{if(voiceRec===r)voiceRec=null;voiceUI();if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('Microphone permission is blocked. Allow the mic for this page in your browser settings.')};
+ r.onend=()=>{if(voiceRec===r)voiceRec=null;voiceUI()};
+ voiceTimer=setTimeout(()=>{try{r.stop()}catch(e){}},12000);
+ try{r.start()}catch(e){voiceRec=null;voiceUI()}
+}
+</script>
+</body>
+</html>
