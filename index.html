@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="vitthal-app-version" content="1">
+<meta name="vitthal-app-version" content="3">
 <title>Vitthal Mandir</title>
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--ink:#172033;--muted:#667085;--blue:#2457d6;--line:#e5e9f0;--green:#16834a;--red:#c73535}
@@ -151,8 +151,11 @@ function romanWord(w,dropSchwa){w=w.replace(/ज्ञ/g,'द्न्य');let 
 if(dropSchwa)for(let i=u.length-1;i>0;i--){let x=u[i],n=u[i+1];if(x.inh&&x.v&&(!n||(u[i-1].v&&n.c&&n.v)))x.v=''}return u.map(x=>x.c+x.v).join('')}
 const foldKey=t=>t.replace(/aa/g,'a').replace(/ee/g,'i').replace(/oo/g,'u').replace(/w/g,'v').replace(/z/g,'j').replace(/ph/g,'f').replace(/chh/g,'ch').replace(/sh/g,'s').replace(/([td])h/g,'$1').replace(/([kgjb])h/g,'$1').replace(/vh/g,'v').replace(/(gny|jny)/g,'dny').replace(/m(?=[bp])/g,'n').replace(/([a-z])\1+/g,'$1');
 const nameCache=new Map();
-function searchInfo(m){let k=m.id+'|'+m.name,v=nameCache.get(k);if(!v){let raw=cleanText(m.id+' '+m.name),words=raw.split(/\s+/);v={raw,deva:/[\u0904-\u0939]/.test(raw),key:foldKey(words.map(w=>romanWord(w,true)).join(' ')+' | '+words.map(w=>romanWord(w,false)).join(' '))};nameCache.set(k,v)}return v}
-function makeMatcher(q){let t=cleanText(q).split(/[\s.,]+/).filter(Boolean).map(w=>{let d=/[\u0900-\u097f]/.test(w);return {w,d,key:foldKey(d?romanWord(w,true):w)}});return m=>{let i=searchInfo(m);return t.every(x=>i.raw.includes(x.w)||i.key.includes(x.key))}}
+// Loose Devanagari key: ignore vowel signs (velanti/ukar etc.), anusvara,
+// chandrabindu, nukta and virama so common Marathi spelling variations match.
+const looseDeva=t=>cleanText(t).replace(/[\u0900-\u0903\u093a-\u094f\u0951-\u0957\u0962-\u0963]/g,'');
+function searchInfo(m){let k=m.id+'|'+m.name,v=nameCache.get(k);if(!v){let raw=cleanText(m.id+' '+m.name),words=raw.split(/\s+/);v={raw,loose:looseDeva(raw),deva:/[\u0904-\u0939]/.test(raw),key:foldKey(words.map(w=>romanWord(w,true)).join(' ')+' | '+words.map(w=>romanWord(w,false)).join(' '))};nameCache.set(k,v)}return v}
+function makeMatcher(q){let t=cleanText(q).split(/[\s.,]+/).filter(Boolean).map(w=>{let d=/[\u0900-\u097f]/.test(w);return {w,d,loose:looseDeva(w),key:foldKey(d?romanWord(w,true):w)}});return m=>{let i=searchInfo(m);return t.every(x=>i.raw.includes(x.w)||(x.d&&i.loose.includes(x.loose))||i.key.includes(x.key))}}
 /* PDF file: pages are drawn on canvas so Marathi letters render correctly */
 async function makePDF(title,info,rows,file){try{const W=1000,H=1414,cols=[80,370,90,190,190],pages=[];let c=document.createElement('canvas');c.width=W;c.height=H;let g=c.getContext('2d'),y;
 const wrap=(t,w)=>{let out=[],l='';for(const word of String(t).split(' ')){let n=l?l+' '+word:word;if(l&&g.measureText(n).width>w){out.push(l);l=word}else l=n}out.push(l);return out};
