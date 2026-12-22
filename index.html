@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="vitthal-app-version" content="3">
+<meta name="vitthal-app-version" content="4">
 <title>Vitthal Mandir</title>
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--ink:#172033;--muted:#667085;--blue:#2457d6;--line:#e5e9f0;--green:#16834a;--red:#c73535}
@@ -374,20 +374,37 @@ loadAll=async function(){await _loadAllBase();const n=Date.now();Object.keys(loc
 let voiceLang='mr-IN',voiceRec=null;
 function micBox(id,ph,oninput){return `<div class="searchbox"><input id="${id}" type="text" placeholder="${ph}"${oninput?` oninput="${oninput}"`:''}><button type="button" class="vbtn vmic" title="Voice search" aria-label="Voice search" onclick="voiceSearch('${id}',this)"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button></div>`}
 let voiceTimer=null;
-function voiceUI(){clearTimeout(voiceTimer);document.querySelectorAll('.vmic.listening').forEach(b=>b.classList.remove('listening'))}
+function voiceUI(){
+ clearTimeout(voiceTimer);voiceTimer=null;
+ document.querySelectorAll('.vmic.listening').forEach(b=>b.classList.remove('listening'));
+}
+function finishVoice(r){
+ if(voiceRec!==r)return;
+ try{r.stop()}catch(e){}
+}
 function voiceSearch(id,btn){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR)return alert('Voice search is not supported in this browser. Please use Chrome.');
- if(voiceRec){const old=voiceRec;try{old.stop()}catch(e){}setTimeout(()=>{if(voiceRec===old){try{old.abort()}catch(e){}voiceRec=null;voiceUI()}},1500);return}
+ if(voiceRec){const old=voiceRec;finishVoice(old);return}
  const inp=document.getElementById(id);if(!inp)return;
- const r=new SR();voiceRec=r;r.lang=voiceLang;r.continuous=false;r.interimResults=true;r.maxAlternatives=1;
+ const r=new SR();voiceRec=r;r.lang=voiceLang;r.continuous=false;r.interimResults=false;r.maxAlternatives=1;
  btn.classList.add('listening');
- r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;inp.value=t.trim();inp.dispatchEvent(new Event('input',{bubbles:true}))};
- r.onspeechend=()=>{try{r.stop()}catch(e){}};
- r.onerror=e=>{if(voiceRec===r)voiceRec=null;voiceUI();if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('Microphone permission is blocked. Allow the mic for this page in your browser settings.')};
+ r.onresult=e=>{
+  const result=e.results&&e.results[e.results.length-1];
+  const t=result&&result[0]?result[0].transcript.trim():'';
+  if(t){inp.value=t;inp.dispatchEvent(new Event('input',{bubbles:true}));}
+  finishVoice(r);
+ };
+ r.onspeechend=()=>finishVoice(r);
+ r.onnomatch=()=>finishVoice(r);
+ r.onerror=e=>{
+  if(voiceRec===r)voiceRec=null;
+  voiceUI();
+  if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('Microphone permission is blocked. Allow the mic for this page in your browser settings.');
+ };
  r.onend=()=>{if(voiceRec===r)voiceRec=null;voiceUI()};
- voiceTimer=setTimeout(()=>{try{r.stop()}catch(e){}},12000);
- try{r.start()}catch(e){voiceRec=null;voiceUI()}
+ voiceTimer=setTimeout(()=>finishVoice(r),10000);
+ try{r.start()}catch(e){if(voiceRec===r)voiceRec=null;voiceUI()}
 }
 completeUpdateNotice();
 </script>
