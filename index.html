@@ -152,7 +152,7 @@ if(dropSchwa)for(let i=u.length-1;i>0;i--){let x=u[i],n=u[i+1];if(x.inh&&x.v&&(!
 const foldKey=t=>t.replace(/aa/g,'a').replace(/ee/g,'i').replace(/oo/g,'u').replace(/w/g,'v').replace(/z/g,'j').replace(/ph/g,'f').replace(/chh/g,'ch').replace(/sh/g,'s').replace(/([td])h/g,'$1').replace(/([kgjb])h/g,'$1').replace(/vh/g,'v').replace(/(gny|jny)/g,'dny').replace(/m(?=[bp])/g,'n').replace(/([a-z])\1+/g,'$1');
 const nameCache=new Map();
 function searchInfo(m){let k=m.id+'|'+m.name,v=nameCache.get(k);if(!v){let raw=cleanText(m.id+' '+m.name),words=raw.split(/\s+/);v={raw,deva:/[\u0904-\u0939]/.test(raw),key:foldKey(words.map(w=>romanWord(w,true)).join(' ')+' | '+words.map(w=>romanWord(w,false)).join(' '))};nameCache.set(k,v)}return v}
-function makeMatcher(q){let t=cleanText(q).split(/[\s.,]+/).filter(Boolean).map(w=>{let d=/[\u0900-\u097f]/.test(w);return {w,d,key:foldKey(d?romanWord(w,true):w)}});return m=>{let i=searchInfo(m);return t.every(x=>i.raw.includes(x.w)||((!x.d||!i.deva)&&i.key.includes(x.key)))}}
+function makeMatcher(q){let t=cleanText(q).split(/[\s.,]+/).filter(Boolean).map(w=>{let d=/[\u0900-\u097f]/.test(w);return {w,d,key:foldKey(d?romanWord(w,true):w)}});return m=>{let i=searchInfo(m);return t.every(x=>i.raw.includes(x.w)||i.key.includes(x.key))}}
 /* PDF file: pages are drawn on canvas so Marathi letters render correctly */
 async function makePDF(title,info,rows,file){try{const W=1000,H=1414,cols=[80,370,90,190,190],pages=[];let c=document.createElement('canvas');c.width=W;c.height=H;let g=c.getContext('2d'),y;
 const wrap=(t,w)=>{let out=[],l='';for(const word of String(t).split(' ')){let n=l?l+' '+word:word;if(l&&g.measureText(n).width>w){out.push(l);l=word}else l=n}out.push(l);return out};
