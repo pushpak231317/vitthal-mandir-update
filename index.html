@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="vitthal-app-version" content="4">
+<meta name="vitthal-app-version" content="6">
 <title>Vitthal Mandir</title>
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--ink:#172033;--muted:#667085;--blue:#2457d6;--line:#e5e9f0;--green:#16834a;--red:#c73535}
@@ -86,15 +86,15 @@ nav button{min-width:92px}
 <footer>Live sync · Data is stored securely in Supabase</footer>
 <div id="confirmModal" class="confirm-overlay hidden"><div class="confirm-box"><p id="confirmMessage"></p><div class="confirm-buttons"><button class="secondary" onclick="closeConfirm(false)">Cancel</button><button id="confirmYes" class="danger" onclick="closeConfirm(true)">Yes</button></div></div></div>
 <script>
-const SB_URL='https://lwzbfeelvqqvfaahlmza.supabase.co';
-const SB_KEY='sb_publishable_nnTRngLW_Kl-DF5H0Q_a5A_nWG13P_E';
+var SB_URL='https://lwzbfeelvqqvfaahlmza.supabase.co';
+var SB_KEY='sb_publishable_nnTRngLW_Kl-DF5H0Q_a5A_nWG13P_E';
 // HTML updater: only accepts the published Vitthal Mandir page from this exact GitHub Pages path.
-const UPDATE_HTML_URL='https://pushpak231317.github.io/vitthal-mandir-update/index.html';
-const UPDATE_HTML_ORIGIN='https://pushpak231317.github.io';
-const UPDATE_HTML_PATH='/vitthal-mandir-update/index.html';
-const UPDATE_HTML_CACHE_KEY='vitthal_mandir_remote_html_v1';
-const UPDATE_HTML_VERSION_KEY='vitthal_mandir_remote_html_version_v1';
-const UPDATE_HTML_PENDING_KEY='vitthal_mandir_update_pending_v1';
+var UPDATE_HTML_URL='https://pushpak231317.github.io/vitthal-mandir-update/index.html';
+var UPDATE_HTML_ORIGIN='https://pushpak231317.github.io';
+var UPDATE_HTML_PATH='/vitthal-mandir-update/index.html';
+var UPDATE_HTML_CACHE_KEY='vitthal_mandir_remote_html_v1';
+var UPDATE_HTML_VERSION_KEY='vitthal_mandir_remote_html_version_v1';
+var UPDATE_HTML_PENDING_KEY='vitthal_mandir_update_pending_v1';
 function installedAppVersion(){
  const m=document.querySelector('meta[name="vitthal-app-version"]');
  const v=Number(m?.content||0);
@@ -112,11 +112,11 @@ function completeUpdateNotice(){
  }catch(e){}
 }
 
-let sb=null,ME=null,chan=null,reloadT=null;
+var sb=null,ME=null,chan=null,reloadT=null;
 try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
-const KEY='vitthal_mandir_full_v2';
-const seed=[];
-let db=load(), currentRole='', currentUser='', tab='Election', filterOfficer='ALL', confirmCallback=null, dashboardFilter='';
+var KEY='vitthal_mandir_full_v2';
+var seed=[];
+var db=load(), currentRole='', currentUser='', tab='Election', filterOfficer='ALL', confirmCallback=null, dashboardFilter='';
 // One-time migration: previous offline versions auto-added anyone who selected Officer.
 // Clear that unverified list so every officer must be approved through a request.
 if(localStorage.getItem(KEY+'_approval_migration')!=='done'){db.officers=[];save();localStorage.setItem(KEY+'_approval_migration','done')}
@@ -129,33 +129,30 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function stamp(){return new Date().toLocaleString()}
 function log(action,member,detail=''){db.history.unshift({time:stamp(),officer:currentUser,action,member:member||'',detail});save()}
 function sendAccessRequest(){let n=document.getElementById('requestName').value.trim();if(!n)return alert('Enter your name');if(db.officers.includes(n))return alert('Your access is already approved. Select Officer and log in.');if(db.requests.some(r=>r.name.toLowerCase()===n.toLowerCase()&&r.status==='Pending'))return alert('Your request is already pending with Admin.');db.requests.push({name:n,status:'Pending',time:stamp()});save();alert('Access request sent. Admin approval is required before Officer login.');document.getElementById('requestName').value=''}
-const ADMIN_OWNER_KEY='vitthal_mandir_admin_owner_v1';
-const REMEMBER_LOGIN_KEY='vitthal_mandir_remembered_login_v1';
+var ADMIN_OWNER_KEY='vitthal_mandir_admin_owner_v1';
+var REMEMBER_LOGIN_KEY='vitthal_mandir_remembered_login_v1';
 function roleChanged(){const admin=document.getElementById('role').value==='admin';document.getElementById('adminPasswordRow').classList.toggle('hidden',!admin);document.getElementById('continueBtn').classList.toggle('hidden',admin);document.getElementById('requestAccessRow').classList.toggle('hidden',admin);document.getElementById('loginName').classList.toggle('hidden',admin);if(admin)document.getElementById('loginName').value=ADMIN_NAME;document.getElementById('adminError').style.display='none';}
 function activateUser(role,name,remember=true){currentRole=role;currentUser=name;if(remember)localStorage.setItem(REMEMBER_LOGIN_KEY,JSON.stringify({role,name}));document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('who').textContent=(role==='admin'?'Admin':'Officer')+' · '+name;renderNav();show('Election')}
 function enterApp(){const selectedRole=document.getElementById('role').value;const enteredName=selectedRole==='admin'?ADMIN_NAME:document.getElementById('loginName').value.trim();if(!enteredName){alert('Enter your name');return}if(selectedRole==='admin'){const enteredPassword=document.getElementById('adminPassword').value;if(enteredPassword!==ADMIN_PASSWORD){document.getElementById('adminError').textContent='Incorrect password. Please try again.';document.getElementById('adminError').style.display='block';document.getElementById('adminPassword').focus();return}localStorage.setItem(ADMIN_OWNER_KEY,ADMIN_NAME);document.getElementById('adminError').style.display='none'}else if(!db.officers.includes(enteredName)){const req=db.requests.find(r=>r.name.toLowerCase()===enteredName.toLowerCase());if(req&&req.status==='Pending')return alert('Your access request is pending Admin approval.');if(req&&req.status==='Rejected')return alert('Your access request was rejected. Contact Admin.');return alert('Officer access is not approved. First submit Request Access below and wait for Admin approval.')}activateUser(selectedRole,enteredName,true)}
 function restoreRememberedLogin(){try{const saved=JSON.parse(localStorage.getItem(REMEMBER_LOGIN_KEY)||'null');if(!saved)return;if(saved.role==='admin'&&saved.name===ADMIN_NAME){activateUser('admin',ADMIN_NAME,false);return}if(saved.role==='officer'&&db.officers.includes(saved.name)){activateUser('officer',saved.name,false);return}localStorage.removeItem(REMEMBER_LOGIN_KEY)}catch(e){localStorage.removeItem(REMEMBER_LOGIN_KEY)}}
 function renderNav(){let tabs=currentRole==='admin'?['Dashboard','Election','Members','Officers','History','Admin','Account']:['Election','My Progress','My History','Account'];document.getElementById('nav').innerHTML=tabs.map(t=>`<button class="${tab===t?'':'secondary'}" onclick="show('${t}')">${t}</button>`).join('')}
-let openOfficer=null;
+var openOfficer=null;
 function show(t){if(t!=='Officers')openOfficer=null;tab=t;renderNav();let v=document.getElementById('view');if(t==='Election')v.innerHTML=election();else if(t==='My Progress')v.innerHTML=progress();else if(t==='My History')v.innerHTML=historyView(false);else if(t==='Account')v.innerHTML=accountView();else if(t==='Dashboard')v.innerHTML=dashboard();else if(t==='Members')v.innerHTML=membersView();else if(t==='Officers')v.innerHTML=officersView();else if(t==='History')v.innerHTML=historyView(true);else if(t==='Admin')v.innerHTML=adminView();attachSearch();if(t==='Members')renderMemberRows();if(t==='Officers'&&openOfficer)officerDetail(openOfficer)}
 function accountView(){return `<div class="card account-card"><h2>Account</h2><div class="account-info"><div><span class="muted">Name</span><b>${esc(currentUser)}</b></div><div><span class="muted">Role</span><b>${currentRole==='admin'?'Admin':'Officer'}</b></div></div></div><div class="card"><h2>Download Records</h2><p class="muted">${currentRole==='admin'?'Admin can download records for all officers together or select one officer.':'Download your marked entries or the complete member list.'} Choose Marked or All and sorting before downloading.</p><div class="download-grid"><label>Records<select id="electionScope"><option value="Marked">Marked only</option><option value="All">All members</option></select></label><label>Sort by<select id="sort"><option value="name">Name A–Z</option><option value="surname">Surname A–Z</option><option value="id">ID</option></select></label>${currentRole==='admin'?`<label>Officer<select id="accountOfficer"><option value="ALL">All Officers</option>${db.officers.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select></label>`:''}</div><div class="row" style="margin-top:14px"><button onclick="exportElection('PDF')">Download PDF</button><button class="secondary" onclick="exportElection('XLSX')">Download Excel</button><button class="secondary" onclick="exportElection('CSV')">Download CSV</button></div></div><div class="card"><h2>Session</h2><p class="muted">You are signed in as ${currentRole==='admin'?'Admin':'Officer'}.</p><button class="danger" onclick="logout()">Logout</button></div>`}
 function logout(){askConfirm('Are you sure you want to log out? You will need to sign in again next time.','Log Out',()=>{localStorage.removeItem(REMEMBER_LOGIN_KEY);currentRole='';currentUser='';document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden');document.getElementById('role').value='officer';document.getElementById('loginName').value='';document.getElementById('loginName').classList.remove('hidden');document.getElementById('adminPassword').value='';roleChanged();document.getElementById('who').textContent='Not signed in'})}
 function responseCount(){let vals=db.members.map(m=>db.responses[m.id]).filter(Boolean);return {marked:vals.length,yes:vals.filter(x=>x.value==='YES').length,no:vals.filter(x=>x.value==='NO').length}}
 function election(){let filterLabel=dashboardFilter==='YES'?'YES Members':dashboardFilter==='NO'?'NO Members':dashboardFilter==='MARKED'?'Marked Members':dashboardFilter==='UNMARKED'?'Not Marked Members':'';return `<div class="card"><div class="section-head"><div><h2>Election${filterLabel?' — '+filterLabel:''}</h2><p class="muted">Total Members: <b>${db.members.length}</b></p></div>${filterLabel?'<button class="small secondary" onclick="dashboardFilter=\'\';show(\'Election\')">Show All</button>':''}</div><div class="toolbar">${micBox('search','Search by ID, Marathi or English name','')}<label>Sort by <select id="sort" onchange="renderRows()"><option value="name">Name A–Z</option><option value="surname">Surname A–Z</option><option value="id">ID</option></select></label></div><div class="muted" id="electionShown" style="margin-top:8px"></div></div><div class="card"><div id="rows" class="election-list"></div></div>`}
 /* Marathi + English name search */
-const DV_C={'क':'k','ख':'kh','ग':'g','घ':'gh','ङ':'n','च':'ch','छ':'chh','ज':'j','झ':'jh','ञ':'n','ट':'t','ठ':'th','ड':'d','ढ':'dh','ण':'n','त':'t','थ':'th','द':'d','ध':'dh','न':'n','प':'p','फ':'f','ब':'b','भ':'bh','म':'m','य':'y','र':'r','ऱ':'r','ल':'l','ळ':'l','व':'v','श':'sh','ष':'sh','स':'s','ह':'h'};
-const DV_V={'अ':'a','आ':'a','इ':'i','ई':'i','उ':'u','ऊ':'u','ऋ':'ru','ए':'e','ऐ':'ai','ओ':'o','औ':'au','ऍ':'e','ऑ':'o'};
-const DV_M={'ा':'a','ि':'i','ी':'i','ु':'u','ू':'u','ृ':'ru','े':'e','ै':'ai','ो':'o','ौ':'au','ॅ':'e','ॉ':'o'};
-const cleanText=t=>String(t||'').normalize('NFC').toLowerCase().replace(/[\u200c\u200d\u093c]/g,'').replace(/[०-९]/g,d=>'०१२३४५६७८९'.indexOf(d));
+var DV_C={'क':'k','ख':'kh','ग':'g','घ':'gh','ङ':'n','च':'ch','छ':'chh','ज':'j','झ':'jh','ञ':'n','ट':'t','ठ':'th','ड':'d','ढ':'dh','ण':'n','त':'t','थ':'th','द':'d','ध':'dh','न':'n','प':'p','फ':'f','ब':'b','भ':'bh','म':'m','य':'y','र':'r','ऱ':'r','ल':'l','ळ':'l','व':'v','श':'sh','ष':'sh','स':'s','ह':'h'};
+var DV_V={'अ':'a','आ':'a','इ':'i','ई':'i','उ':'u','ऊ':'u','ऋ':'ru','ए':'e','ऐ':'ai','ओ':'o','औ':'au','ऍ':'e','ऑ':'o'};
+var DV_M={'ा':'a','ि':'i','ी':'i','ु':'u','ू':'u','ृ':'ru','े':'e','ै':'ai','ो':'o','ौ':'au','ॅ':'e','ॉ':'o'};
+var cleanText=t=>String(t||'').normalize('NFC').toLowerCase().replace(/[\u200c\u200d\u093c]/g,'').replace(/ी/g,'ि').replace(/ू/g,'ु').replace(/ई/g,'इ').replace(/ऊ/g,'उ').replace(/[०-९]/g,d=>'०१२३४५६७८९'.indexOf(d));
 function romanWord(w,dropSchwa){w=w.replace(/ज्ञ/g,'द्न्य');let u=[];for(const ch of w){let p=u[u.length-1];if(DV_C[ch])u.push({c:DV_C[ch],v:'a',inh:true});else if(DV_M[ch]&&p){p.v=DV_M[ch];p.inh=false}else if(ch==='्'&&p){p.v='';p.inh=false}else if(DV_V[ch])u.push({c:'',v:DV_V[ch]});else if(ch==='ं'||ch==='ँ')u.push({c:'n',v:''});else if(ch!=='ः')u.push({c:ch,v:''})}
 if(dropSchwa)for(let i=u.length-1;i>0;i--){let x=u[i],n=u[i+1];if(x.inh&&x.v&&(!n||(u[i-1].v&&n.c&&n.v)))x.v=''}return u.map(x=>x.c+x.v).join('')}
-const foldKey=t=>t.replace(/aa/g,'a').replace(/ee/g,'i').replace(/oo/g,'u').replace(/w/g,'v').replace(/z/g,'j').replace(/ph/g,'f').replace(/chh/g,'ch').replace(/sh/g,'s').replace(/([td])h/g,'$1').replace(/([kgjb])h/g,'$1').replace(/vh/g,'v').replace(/(gny|jny)/g,'dny').replace(/m(?=[bp])/g,'n').replace(/([a-z])\1+/g,'$1');
-const nameCache=new Map();
-// Loose Devanagari key: ignore vowel signs (velanti/ukar etc.), anusvara,
-// chandrabindu, nukta and virama so common Marathi spelling variations match.
-const looseDeva=t=>cleanText(t).replace(/[\u0900-\u0903\u093a-\u094f\u0951-\u0957\u0962-\u0963]/g,'');
-function searchInfo(m){let k=m.id+'|'+m.name,v=nameCache.get(k);if(!v){let raw=cleanText(m.id+' '+m.name),words=raw.split(/\s+/);v={raw,loose:looseDeva(raw),deva:/[\u0904-\u0939]/.test(raw),key:foldKey(words.map(w=>romanWord(w,true)).join(' ')+' | '+words.map(w=>romanWord(w,false)).join(' '))};nameCache.set(k,v)}return v}
-function makeMatcher(q){let t=cleanText(q).split(/[\s.,]+/).filter(Boolean).map(w=>{let d=/[\u0900-\u097f]/.test(w);return {w,d,loose:looseDeva(w),key:foldKey(d?romanWord(w,true):w)}});return m=>{let i=searchInfo(m);return t.every(x=>i.raw.includes(x.w)||(x.d&&i.loose.includes(x.loose))||i.key.includes(x.key))}}
+var foldKey=t=>t.replace(/aa/g,'a').replace(/ee/g,'i').replace(/oo/g,'u').replace(/w/g,'v').replace(/z/g,'j').replace(/ph/g,'f').replace(/chh/g,'ch').replace(/sh/g,'s').replace(/([td])h/g,'$1').replace(/([kgjb])h/g,'$1').replace(/vh/g,'v').replace(/(gny|jny)/g,'dny').replace(/m(?=[bp])/g,'n').replace(/([a-z])\1+/g,'$1');
+var nameCache=new Map();
+function searchInfo(m){let k=m.id+'|'+m.name,v=nameCache.get(k);if(!v){let raw=cleanText(m.id+' '+m.name),words=raw.split(/\s+/);v={raw,deva:/[\u0904-\u0939]/.test(raw),key:foldKey(words.map(w=>romanWord(w,true)).join(' ')+' | '+words.map(w=>romanWord(w,false)).join(' '))};nameCache.set(k,v)}return v}
+function makeMatcher(q){let t=cleanText(q).split(/[\s.,]+/).filter(Boolean).map(w=>{let d=/[\u0900-\u097f]/.test(w);return {w,d,key:foldKey(d?romanWord(w,true):w)}});return m=>{let i=searchInfo(m);return t.every(x=>i.raw.includes(x.w)||((!x.d||!i.deva)&&i.key.includes(x.key)))}}
 /* PDF file: pages are drawn on canvas so Marathi letters render correctly */
 async function makePDF(title,info,rows,file){try{const W=1000,H=1414,cols=[80,370,90,190,190],pages=[];let c=document.createElement('canvas');c.width=W;c.height=H;let g=c.getContext('2d'),y;
 const wrap=(t,w)=>{let out=[],l='';for(const word of String(t).split(' ')){let n=l?l+' '+word:word;if(l&&g.measureText(n).width>w){out.push(l);l=word}else l=n}out.push(l);return out};
@@ -206,7 +203,7 @@ async function exportElection(type){let scope=document.getElementById('electionS
 function exportData(type,scope,officer){let who=officer||document.getElementById('exportOfficer')?.value||'ALL',what=scope||document.getElementById('exportScope')?.value||'Marked';let list=db.members.filter(m=>what==='All'||db.responses[m.id]);if(who!=='ALL')list=list.filter(m=>db.responses[m.id]?.officer===who);let rows=[['ID','Name','Response','Marked By','Marked At'],...list.map(m=>{let r=db.responses[m.id];return [m.id,m.name,r?.value||'',r?.officer||'',r?.time||'']})];if(type==='PDF'){makePDF('Vitthal Mandir — '+what+' Records','Officer: '+who+' | Generated: '+stamp(),rows,'VitthalMandir_'+what+'_'+who+'.pdf')}else{let csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');downloadBlob(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'VitthalMandir_'+what+'_'+who+'.csv')}}
 
 /* ===== Supabase live layer (overrides the offline functions above) ===== */
-const fmt=t=>t?new Date(t).toLocaleString():'';
+var fmt=t=>t?new Date(t).toLocaleString():'';
 function lmsg(t,good){const e=document.getElementById('loginMsg');e.textContent=t;e.style.display=t?'block':'none';e.style.color=good?'#16834a':'#b42318'}
 function roleChanged(){}
 function save(){}
@@ -359,7 +356,7 @@ function deleteAllHistory(){twoConfirm('Delete the entire History tab? Request H
 function deleteRequestHistory(){twoConfirm('Delete approved/rejected request history? Pending requests and officer accounts will be kept.','Final confirmation: Permanently clear the request history? This cannot be undone.','Delete Request History',async()=>{const {data,error}=await sb.rpc('clear_request_history');if(error)return alert('Could not delete: '+error.message);await refresh();alert(data+' request records deleted.')})}
 
 /* ===== Faster YES/NO: show result right after the save; write History in the background; no flicker ===== */
-const localOv={};
+var localOv={};
 async function mark(id,value){const r=db.responses[id];
  if(r&&r.uid!==ME.id)return alert('Already marked by '+r.officer+'. Only that officer can change it.');if(r&&r.value===value)return;
  const {error}=r?await sb.from('responses').update({value}).eq('member_id',id):await sb.from('responses').insert({member_id:id,value});
@@ -368,43 +365,26 @@ async function mark(id,value){const r=db.responses[id];
  redraw();log(r?'Changed to '+value:'Marked '+value,id)}
 function undo(id){if(currentRole!=='admin')return alert('Only Admin can undo entries.');const r=db.responses[id];if(!r)return alert('This entry is already not marked.');
   askConfirm('Admin: Are you sure you want to undo this YES/NO entry?','Undo',async()=>{const {error}=await sb.from('responses').delete().eq('member_id',id);if(error)return alert('Undo failed: '+error.message+' (Supabase RLS policy may need to allow Admin deletion.)');delete db.responses[id];localOv[id]={r:null,t:Date.now()};redraw();log('Admin undid response',id)})}
-const _loadAllBase=loadAll;
+var _loadAllBase=loadAll;
 loadAll=async function(){await _loadAllBase();const n=Date.now();Object.keys(localOv).forEach(id=>{const o=localOv[id];if(n-o.t>8000){delete localOv[id];return}if(o.r===null)delete db.responses[id];else db.responses[id]=o.r})};
 /* ===== Voice search (mic) ===== */
-let voiceLang='mr-IN',voiceRec=null;
+var voiceLang='mr-IN',voiceRec=null;
 function micBox(id,ph,oninput){return `<div class="searchbox"><input id="${id}" type="text" placeholder="${ph}"${oninput?` oninput="${oninput}"`:''}><button type="button" class="vbtn vmic" title="Voice search" aria-label="Voice search" onclick="voiceSearch('${id}',this)"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button></div>`}
-let voiceTimer=null;
-function voiceUI(){
- clearTimeout(voiceTimer);voiceTimer=null;
- document.querySelectorAll('.vmic.listening').forEach(b=>b.classList.remove('listening'));
-}
-function finishVoice(r){
- if(voiceRec!==r)return;
- try{r.stop()}catch(e){}
-}
+var voiceTimer=null;
+function voiceUI(){clearTimeout(voiceTimer);document.querySelectorAll('.vmic.listening').forEach(b=>b.classList.remove('listening'))}
 function voiceSearch(id,btn){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR)return alert('Voice search is not supported in this browser. Please use Chrome.');
- if(voiceRec){const old=voiceRec;finishVoice(old);return}
+ if(voiceRec){const old=voiceRec;try{old.stop()}catch(e){}setTimeout(()=>{if(voiceRec===old){try{old.abort()}catch(e){}voiceRec=null;voiceUI()}},1500);return}
  const inp=document.getElementById(id);if(!inp)return;
- const r=new SR();voiceRec=r;r.lang=voiceLang;r.continuous=false;r.interimResults=false;r.maxAlternatives=1;
+ const r=new SR();voiceRec=r;r.lang=voiceLang;r.continuous=false;r.interimResults=true;r.maxAlternatives=1;
  btn.classList.add('listening');
- r.onresult=e=>{
-  const result=e.results&&e.results[e.results.length-1];
-  const t=result&&result[0]?result[0].transcript.trim():'';
-  if(t){inp.value=t;inp.dispatchEvent(new Event('input',{bubbles:true}));}
-  finishVoice(r);
- };
- r.onspeechend=()=>finishVoice(r);
- r.onnomatch=()=>finishVoice(r);
- r.onerror=e=>{
-  if(voiceRec===r)voiceRec=null;
-  voiceUI();
-  if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('Microphone permission is blocked. Allow the mic for this page in your browser settings.');
- };
+ r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;inp.value=t.trim();inp.dispatchEvent(new Event('input',{bubbles:true}))};
+ r.onspeechend=()=>{try{r.stop()}catch(e){}};
+ r.onerror=e=>{if(voiceRec===r)voiceRec=null;voiceUI();if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('Microphone permission is blocked. Allow the mic for this page in your browser settings.')};
  r.onend=()=>{if(voiceRec===r)voiceRec=null;voiceUI()};
- voiceTimer=setTimeout(()=>finishVoice(r),10000);
- try{r.start()}catch(e){if(voiceRec===r)voiceRec=null;voiceUI()}
+ voiceTimer=setTimeout(()=>{try{r.stop()}catch(e){}},12000);
+ try{r.start()}catch(e){voiceRec=null;voiceUI()}
 }
 completeUpdateNotice();
 </script>
